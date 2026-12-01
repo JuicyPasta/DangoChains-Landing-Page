@@ -14,7 +14,7 @@ include_in_footer: true
   <p class="dc-intro" id="dc-intro">Find four groups of four. Six tries; the last two are golden. <a href="{{ '/how-to-play/' | relative_url }}">How to play</a></p>
   <div class="dc-tiers" id="dc-tiers" role="tablist" aria-label="Difficulty"><button type="button" role="tab" aria-selected="false" disabled>Easy</button><button type="button" role="tab" aria-selected="false" disabled>Normal</button><button type="button" role="tab" aria-selected="false" disabled>Hard</button></div>
   <div class="dc-notice" id="dc-notice" hidden></div>
-  <div id="dc-board"><div class="dc-skeleton" aria-hidden="true">{% for i in (1..16) %}<i></i>{% endfor %}</div><noscript><p class="dc-notice">The puzzle needs JavaScript. The DangoChains app has the same puzzles: <a href="{{ site.playstore_link }}">Google Play</a> · <a href="https://apps.apple.com/app/id{{ site.ios_app_id }}">App Store</a></p></noscript></div>
+  <div id="dc-board"><div class="dc-skeleton" aria-hidden="true">{% for i in (1..16) %}<i></i>{% endfor %}</div><noscript><p class="dc-notice">The puzzle needs JavaScript. The DangoChains app has the same puzzles: <a href="{{ site.playstore_link }}">Google Play</a> · <a href="https://apps.apple.com/app/id{{ site.ios_app_id }}?pt=126820905&amp;ct=web-dangochains&amp;mt=8">App Store</a></p></noscript></div>
   <p class="dc-note" id="dc-furi-note" hidden>Normal and Hard start with furigana off: the readings are part of the puzzle.</p>
 
   <section class="dc-end" id="dc-end" aria-label="Your result" tabindex="-1" hidden>
@@ -50,7 +50,7 @@ include_in_footer: true
   "howToPath": {{ '/how-to-play/' | relative_url | jsonify }},
   "bridgePath": {% if bridge_doc or bridge_page %}{{ '/bridge/' | relative_url | jsonify }}{% else %}null{% endif %},
   "playStore": {{ site.playstore_link | jsonify }},
-  "appStore": {{ site.ios_app_id | prepend: 'https://apps.apple.com/app/id' | jsonify }},
+  "appStore": {{ site.ios_app_id | prepend: 'https://apps.apple.com/app/id' | append: '?pt=126820905&ct=web-dangochains&mt=8' | jsonify }},
   "playBadge": {{ '/assets/playstore.png' | relative_url | jsonify }},
   "appBadge": {{ '/assets/appstore.png' | relative_url | jsonify }}
 }

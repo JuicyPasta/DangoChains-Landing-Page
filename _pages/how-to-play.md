@@ -7,7 +7,7 @@ include_in_header: true
 include_in_footer: true
 nav_order: 3
 ---
-{% assign app_store = 'https://apps.apple.com/app/id' | append: site.ios_app_id %}
+{% assign app_store = 'https://apps.apple.com/app/id' | append: site.ios_app_id | append: '?pt=126820905&amp;ct=web-dangochains&amp;mt=8' %}
 
 # How to play DangoChains
 

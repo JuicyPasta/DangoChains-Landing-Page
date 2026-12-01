@@ -9,7 +9,7 @@ alternates:
   - lang: en
     url: /learn-japanese-games/
 ---
-{% assign app_store = 'https://apps.apple.com/mx/app/id' | append: site.ios_app_id %}
+{% assign app_store = 'https://apps.apple.com/mx/app/id' | append: site.ios_app_id | append: '?pt=126820905&amp;ct=web-dangochains&amp;mt=8' %}
 
 # Juegos gratis para aprender japonés
 
