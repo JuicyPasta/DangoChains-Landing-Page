@@ -18,14 +18,18 @@ Live at https://dangochains.com/ (custom domain since 2026-11-09; the old juicyp
 
 ## Design and front end
 
-One visual system for every page and all three games, described in [DESIGN.md](DESIGN.md) (tokens, type, components, motion, accessibility). Redesigned 2026-11-10.
+One visual system for the three games, the study pages and the text pages, described in [DESIGN.md](DESIGN.md) (tokens, type, components, motion, accessibility). Redesigned 2026-11-10.
 
-- **`assets/css/site.css`**: the only stylesheet. Plain CSS with custom properties (light and dark via `prefers-color-scheme`); no Sass, no framework. Use the tokens, never raw colours.
-- **Layouts:** `_layouts/base.html` (head, header, footer), `default.html` (the home page), `page.html` (text pages and the generated study pages, as `.prose`), `game.html` (`/play/`, `/make/`, `/bridge/`).
-- **Includes:** `head.html` (meta, icons, fonts, GA4), `header.html` (logo, the game switcher, menu), `footer.html`, `demo-board.html` (the still board on the home page and How to Play), `dango-mark.html`, `icon.html` (feature icons, keyed by `fontawesome_icon_name` in `_config.yml`).
-- **Fonts:** Nunito (Latin) and M PLUS Rounded 1c (Japanese) from Google Fonts, loaded without blocking render. Nothing else is third-party except GA4: no jQuery, no Font Awesome, no iTunes lookup.
+**The home page is the exception (since 2026-12-03):** it is the app's landing page, built to `~/code/Projects/team/playbooks/landing-pages.md`: white canvas, a top bar, a hero with both store badges and a phone, three app screens, a footer. It has its own layout and stylesheet and shares only `head.html` with the rest ([DESIGN.md](DESIGN.md) → Home page).
+
+- **`assets/css/site.css`**: the stylesheet for every page but the home page. Plain CSS with custom properties (light and dark via `prefers-color-scheme`); no Sass, no framework. Use the tokens, never raw colours.
+- **`assets/css/landing.css`**: the home page's stylesheet, loaded only there (`head.html` picks one or the other by `page.url == '/'`). System fonts, light only, no scripts.
+- **`assets/img/landing/`**: the home page's four phone screens (680x1477). Rebuild from the App Store screenshot set with `uv run --no-project --with pillow python3 scripts/build_landing_shots.py` (it cuts the bare screen out of each captioned banner).
+- **Layouts:** `_layouts/base.html` (head, header, footer), `default.html` (the home page: a whole document, not on `base.html`, with its own top bar and footer), `page.html` (text pages and the generated study pages, as `.prose`), `game.html` (`/play/`, `/make/`, `/bridge/`).
+- **Includes:** `head.html` (meta, icons, fonts, GA4), `header.html` (logo, the game switcher, menu), `footer.html`, `demo-board.html` (the still board on How to Play), `dango-mark.html` (the 404 page), `icon.html` (the old home page's feature icons, keyed by `fontawesome_icon_name` in `_config.yml`; unused since 2026-12-03, like `features:` there and `assets/img/app-screenshot.webp`).
+- **Fonts:** Nunito (Latin) and M PLUS Rounded 1c (Japanese) from Google Fonts, loaded without blocking render (not on the home page, which uses system fonts). Nothing else is third-party except GA4: no jQuery, no Font Awesome, no iTunes lookup.
 - **The scripts' two halves:** in `assets/js/*.js` the rules, share text, URL parameters, localStorage keys and GA4 events are a contract with the app and with shared links; how the board looks and moves is presentation. `dango-board.js` lays each word out on its tile itself (legal Japanese line breaks, font size from the tile's measured width), so tile text never depends on browser wrapping.
 - **Study pages** are restyled from the stylesheet alone (`.prose .st-*`); `scripts/build_study.py` and its output are unchanged.
-- **Tests:** [scripts/ui-tests/](scripts/ui-tests/README.md) has the headless regression suites (behaviour before/after, layout at 320–1280 px, motion, accessibility). Run them before changing the games.
+- **Tests:** [scripts/ui-tests/](scripts/ui-tests/README.md) has the headless regression suites (behaviour before/after, layout at 320–1280 px, motion, accessibility). Run them before changing the games. The home page is in three of them: `regress-clicks.js` (its four store links and their GA4 events), `regress-layout.js` (no sideways scroll) and `axe.js`.
 
 Started from the Automatic App Landing Page template by [Emil Baehr](https://emilbaehr.com/) (MIT, see [LICENSE](LICENSE)); the template's layout, styles and scripts have since been replaced.

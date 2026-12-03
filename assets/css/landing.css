@@ -1,0 +1,112 @@
+/* DangoChains home page: the app's landing page. Loaded only on "/" (_includes/head.html); every other
+   page uses site.css and never sees this file. The standard it follows is
+   ~/code/Projects/team/playbooks/landing-pages.md: a white canvas, near-black ink, real app screens in
+   plain phone frames, and one accent (matcha green) kept to the hero rule, link hovers and focus rings.
+   System fonts only, light only, no scripts. */
+
+:root {
+	color-scheme: light;
+	--canvas: #FFFFFF;
+	--ink: #111111;
+	--muted: #666666;      /* 5.7:1 on white */
+	--accent: #2D6A4F;     /* 6.4:1 on white */
+	--hair: #EBEBEB;
+	--page: 1080px;
+	--gutter: 24px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body {
+	margin: 0;
+	background: var(--canvas);
+	color: var(--ink);
+	font: 400 1.0625rem/1.55 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+	-webkit-font-smoothing: antialiased;
+}
+h1, h2, p { margin: 0; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+.skip { position: absolute; left: 12px; top: -64px; z-index: 10; padding: 10px 16px; border-radius: 999px; background: var(--ink); color: var(--canvas); font-weight: 600; text-decoration: none; }
+.skip:focus { top: 12px; }
+
+/* ---------- Top bar ---------- */
+.top__in { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: calc(var(--page) + 2 * var(--gutter)); height: 80px; margin: 0 auto; padding: 0 var(--gutter); }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.015em; text-decoration: none; white-space: nowrap; }
+.brand img { width: 38px; height: 38px; border: 1px solid var(--hair); border-radius: 9px; }
+
+/* Quiet uppercase links: the top bar and the footer row. 44 px tall targets. */
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 28px; }
+.links a { padding: 14px 0; color: var(--muted); font-size: 0.75rem; font-weight: 600; line-height: 16px; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; white-space: nowrap; transition: color 0.15s; }
+.links a:hover { color: var(--accent); }
+.top .links { flex-wrap: nowrap; }
+
+/* ---------- Hero ---------- */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 72px; max-width: calc(var(--page) + 2 * var(--gutter)); margin: 0 auto; padding: 40px var(--gutter) 104px; }
+.hero__text { max-width: 620px; }
+h1 { font-size: clamp(2.375rem, 1.1rem + 3.4vw, 3.5rem); font-weight: 700; line-height: 1.06; letter-spacing: -0.03em; text-wrap: balance; }
+.hero__sub { max-width: 30em; margin-top: 24px; color: var(--muted); font-size: 1.125rem; text-wrap: pretty; }
+
+/* The stores' own badges, side by side at one height. */
+.stores { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 36px; }
+.stores a { border-radius: 9px; transition: opacity 0.15s; }
+.stores a:hover { opacity: 0.8; }
+.stores img { width: auto; height: clamp(40px, 12.4vw, 50px); }
+
+/* ---------- Phone frame ----------
+   A plain bezel around a full-screen capture (680 x 1477). The captures keep the empty status band the
+   app draws under the clock, and the island sits on it. */
+.phone { position: relative; width: 290px; max-width: 100%; margin: 0 auto; padding: 11px; border-radius: 44px; background: #111111; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.12); }
+.phone--hero { width: 300px; }
+.phone img { width: 100%; border-radius: 34px; background: #FDFAEE; }
+.phone::before { content: ""; position: absolute; top: 20px; left: 50%; width: 28%; aspect-ratio: 3.4; border-radius: 999px; background: #111111; transform: translateX(-50%); }
+
+/* The one accent line, under the hero. */
+.rule { width: calc(100% - 2 * var(--gutter)); max-width: var(--page); height: 1px; margin: 0 auto; border: 0; background: var(--accent); }
+
+/* ---------- Walkthrough ---------- */
+.tour { max-width: calc(720px + 2 * var(--gutter)); margin: 0 auto; padding: 120px var(--gutter) 136px; text-align: center; }
+h2 { font-size: clamp(1.875rem, 1.4rem + 1.6vw, 2.5rem); font-weight: 700; line-height: 1.12; letter-spacing: -0.025em; }
+.feature { margin-top: 120px; }
+h2 + .feature { margin-top: 72px; }
+.feature p { max-width: 640px; margin: 0 auto 44px; font-size: 1.1875rem; line-height: 1.5; text-wrap: balance; }
+.feature strong { font-weight: 700; }
+.feature em { font-weight: 600; }
+
+/* ---------- Footer ---------- */
+.foot { width: calc(100% - 2 * var(--gutter)); max-width: var(--page); margin: 0 auto; padding: 80px 0 64px; border-top: 1px solid var(--hair); }
+.foot .stores { justify-content: center; margin-top: 0; }
+.foot .links { justify-content: center; margin-top: 32px; }
+
+/* ---------- One centred column ---------- */
+@media (max-width: 860px) {
+	.hero { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 56px; padding: 32px var(--gutter) 80px; text-align: center; }
+	.hero__sub { margin-inline: auto; }
+	.hero .stores { justify-content: center; }
+	.tour { padding: 80px var(--gutter) 96px; }
+	.feature { margin-top: 88px; }
+	h2 + .feature { margin-top: 48px; }
+	.feature p { margin-bottom: 36px; font-size: 1.125rem; }
+	.foot { padding: 64px 0 48px; }
+}
+
+/* Phones: the bar keeps Play and Download; Study and How to Play are in the footer row. */
+@media (max-width: 720px) {
+	:root { --gutter: 20px; }
+	.top__in { height: 72px; }
+	.links { column-gap: 22px; }
+	.wide { display: none; }
+}
+/* Under 375 px the full-size brand and both links no longer fit on one row. */
+@media (max-width: 374px) {
+	.top__in { gap: 12px; }
+	.brand { gap: 8px; font-size: 1.0625rem; }
+	.brand img { width: 34px; height: 34px; border-radius: 8px; }
+	.top .links { column-gap: 16px; }
+}
+@media (max-width: 339px) {
+	.top .links a:first-child { display: none; }
+}

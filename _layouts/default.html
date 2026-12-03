@@ -1,196 +1,94 @@
----
-layout: base
----
+<!DOCTYPE html>
+<html lang="en">
 {% comment %}
-  The home page: play first, then the three games, the study pages, the app as the habit layer,
-  and the feature list from _config.yml.
+  The home page: the app's landing page, per ~/code/Projects/team/playbooks/landing-pages.md.
+  Top bar, hero, three screens, footer. A whole document of its own (not base.html), styled only by
+  assets/css/landing.css: the games and text pages keep the shared header, footer and site.css.
+  Store links keep the appStoreLink / playStoreLink classes: head.html's GA4 click events hang on them.
+  id="app" stays on the hero because the other pages' menu links to /#app ("Get the app").
 {% endcomment %}
 {% assign app_store = 'https://apps.apple.com/app/id' | append: site.ios_app_id | append: '?pt=126820905&amp;ct=web-dangochains&amp;mt=8' %}
-<div class="home">
+{% assign app_store_footer = 'https://apps.apple.com/app/id' | append: site.ios_app_id | append: '?pt=126820905&amp;ct=web-dangochains-footer&amp;mt=8' %}
 
-<section class="wrap hero">
+{% include head.html %}
+
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+	<div class="top__in">
+		<a class="brand" href="{{ '/' | relative_url }}" aria-current="page">
+			<img src="{{ '/assets/img/icon-96.webp' | relative_url }}" width="38" height="38" alt="">
+			<span>DangoChains</span>
+		</a>
+		<nav class="links" aria-label="Site">
+			<a href="{{ '/play/' | relative_url }}">Play<span class="wide"> in Browser</span></a>
+			<a class="wide" href="{{ '/study/' | relative_url }}">Study</a>
+			<a class="wide" href="{{ '/how-to-play/' | relative_url }}">How to Play</a>
+			<a href="#download">Download</a>
+		</nav>
+	</div>
+</header>
+
+<main id="main">
+
+<section class="hero" id="app">
 	<div class="hero__text">
-		<p class="eyebrow hero__eyebrow"><span id="hero-date">Today's puzzle</span></p>
-		<h1>Sort 16 Japanese words into <em>four hidden groups</em>.</h1>
-		<p class="hero__lede"><b>DangoChains</b> (<span lang="ja">団子チェーン</span>) is a free daily word puzzle for Japanese learners. Three new boards every day, furigana when you want them, and every word explained after the game. No account, nothing to install.</p>
-		<div class="hero__cta">
-			<a class="btn btn-accent btn-lg" id="hero-play" href="{{ '/play/' | relative_url }}">Play today's puzzle</a>
-			<a class="btn btn-lg" href="{{ '/how-to-play/' | relative_url }}">How to play</a>
-		</div>
-		<p class="hero__tiers" id="hero-tiers">
-			<span>Today:</span>
-			<a class="chip" href="{{ '/play/' | relative_url }}?t=easy" data-tier="easy">Easy</a>
-			<a class="chip" href="{{ '/play/' | relative_url }}?t=medium" data-tier="medium">Normal</a>
-			<a class="chip" href="{{ '/play/' | relative_url }}?t=hard" data-tier="hard">Hard</a>
-			<span id="hero-streak"></span>
+		<h1>Daily Japanese word puzzles, built to stick.</h1>
+		<p class="hero__sub">Sort 16 Japanese words into four hidden groups. Furigana, definitions, and three daily difficulties. Free to play.</p>
+		<p class="stores">
+			<a class="appStoreLink" href="{{ app_store }}" target="_blank" rel="noopener"><img src="{{ '/assets/appstore.png' | relative_url }}" width="440" height="150" alt="Download on the App Store"></a>
+			{% if site.playstore_link %}<a class="playStoreLink" href="{{ site.playstore_link }}" target="_blank" rel="noopener"><img src="{{ '/assets/playstore.png' | relative_url }}" width="510" height="150" alt="Get it on Google Play"></a>{% endif %}
 		</p>
 	</div>
-	<a class="hero__board" href="{{ '/play/' | relative_url }}" tabindex="-1" aria-hidden="true">
-		{% include demo-board.html %}
-	</a>
-</section>
-
-<section class="wrap section" aria-labelledby="games-h">
-	<div class="section__head">
-		<p class="eyebrow">New every day</p>
-		<h2 id="games-h">Three ways to play</h2>
-		<p>Small Japanese word games, free in your browser. Your results stay on your device.</p>
-	</div>
-	<div class="games">
-		<a class="card game-card" href="{{ '/play/' | relative_url }}">
-			<div class="game-card__art" style="--art: var(--g1-soft)" aria-hidden="true">
-				<div class="art-bars"><i class="dc-easy"></i><i class="dc-medium"></i><i class="dc-hard"></i><i class="dc-expert"></i></div>
-			</div>
-			<span class="game-card__tag">Daily · 3 boards</span>
-			<h3>DangoChains</h3>
-			<p>Sixteen words, four hidden groups, six tries. Easy, Normal and Hard, new at midnight.</p>
-			<span class="game-card__status" id="status-daily"></span>
-			<span class="game-card__go">Play today's boards</span>
-		</a>
-		<a class="card game-card" href="{{ '/bridge/' | relative_url }}">
-			<div class="game-card__art" style="--art: var(--g3-soft)" aria-hidden="true">
-				<div class="art-cross" lang="ja"><b>天</b><b>元</b><b>分</b><b>温</b><b>?</b></div>
-			</div>
-			<span class="game-card__tag">Daily · kanji</span>
-			<h3><span lang="ja">熟語</span> Bridge</h3>
-			<p>Four kanji surround a hidden one. Find the kanji that makes a word with all four, in three tries.</p>
-			<span class="game-card__status" id="status-bridge"></span>
-			<span class="game-card__go">Play today's Bridge</span>
-		</a>
-		<a class="card game-card" href="{{ '/make/' | relative_url }}">
-			<div class="game-card__art" style="--art: var(--g2-soft)" aria-hidden="true">
-				<div class="art-form"><i class="dc-easy"><b></b><s></s></i><i class="dc-medium"><b></b><s></s></i><i class="dc-hard"><b></b><s></s></i><i class="dc-expert"><b></b><s></s></i></div>
-			</div>
-			<span class="game-card__tag">For classes and friends</span>
-			<h3>Make your own</h3>
-			<p>Type 16 words in four groups. The readings fill in for you, and you get one link anyone can play.</p>
-			<span class="game-card__status"></span>
-			<span class="game-card__go">Make a board</span>
-		</a>
+	<div class="phone phone--hero">
+		<img src="{{ '/assets/img/landing/hero-game.png' | relative_url }}" width="680" height="1477" alt="A DangoChains board on iPhone: the Fruit and Drinks groups are solved and eight Japanese words are left to sort" fetchpriority="high">
 	</div>
 </section>
 
-<section class="band" aria-labelledby="study-h">
-	<div class="wrap section study">
-		<div class="section__head">
-			<p class="eyebrow">Study</p>
-			<h2 id="study-h">Every past board is a study page</h2>
-			<p>Missed a day, or want the words again? Each past puzzle lists its 48 words with readings and English meanings, and keeps the groups behind a spoiler gate.</p>
-			<p><a class="btn" href="{{ '/study/' | relative_url }}">Browse past puzzles</a></p>
+<hr class="rule">
+
+<section class="tour" aria-labelledby="tour-h">
+	<h2 id="tour-h">Welcome to DangoChains</h2>
+
+	<div class="feature">
+		<p><strong>Play:</strong> Tackle <em>three fresh boards every day</em> across Easy, Normal, and Hard.</p>
+		<div class="phone">
+			<img src="{{ '/assets/img/landing/feat-daily.png' | relative_url }}" width="680" height="1477" alt="The app's home screen: Easy, Normal and Hard tabs above today's puzzle and a Play button" loading="lazy" decoding="async">
 		</div>
-		<div>
-			<p class="eyebrow">Vocabulary by topic</p>
-			<ul class="study__topics">
-				<li><a class="chip" href="{{ '/hiragana-chart/' | relative_url }}">Hiragana chart</a></li>
-				<li><a class="chip" href="{{ '/katakana-chart/' | relative_url }}">Katakana chart</a></li>
-				<li><a class="chip" href="{{ '/phrases/' | relative_url }}">Basic phrases</a></li>
-				<li><a class="chip" href="{{ '/japanese-words/' | relative_url }}">Japanese words</a></li>
-				<li><a class="chip" href="{{ '/study/topics/numbers/' | relative_url }}">Japanese numbers</a></li>
-				<li><a class="chip" href="{{ '/study/topics/plants/' | relative_url }}">Flowers and trees</a></li>
-				<li><a class="chip" href="{{ '/study/topics/clothes/' | relative_url }}">Clothes</a></li>
-				<li><a class="chip" href="{{ '/study/topics/countries/' | relative_url }}">Countries</a></li>
-				<li><a class="chip" href="{{ '/study/topics/festivals/' | relative_url }}">Festivals</a></li>
-				<li><a class="chip" href="{{ '/study/topics/days-months/' | relative_url }}">Days of the week and months</a></li>
-				<li><a class="chip" href="{{ '/study/topics/colors/' | relative_url }}">Colors</a></li>
-				<li><a class="chip" href="{{ '/study/topics/greetings/' | relative_url }}">Greetings</a></li>
-				<li><a class="chip" href="{{ '/study/topics/family/' | relative_url }}">Family</a></li>
-				<li><a class="chip" href="{{ '/study/topics/verbs/' | relative_url }}">Verbs</a></li>
-				<li><a class="chip" href="{{ '/study/topics/idioms/' | relative_url }}">Proverbs</a></li>
-				<li><a class="chip" href="{{ '/study/topics/counters/' | relative_url }}">Counters</a></li>
-				<li><a class="chip" href="{{ '/study/topics/keigo/' | relative_url }}">Keigo</a></li>
-				<li><a class="chip" href="{{ '/study/topics/kanji-readings/' | relative_url }}">Onyomi vs kunyomi</a></li>
-				<li><a class="chip chip--more" href="{{ '/study/topics/' | relative_url }}">All topics</a></li>
-			</ul>
+	</div>
+
+	<div class="feature">
+		<p><strong>Learn:</strong> See <em>furigana and word explanations</em> after every puzzle.</p>
+		<div class="phone">
+			<img src="{{ '/assets/img/landing/feat-results.png' | relative_url }}" width="680" height="1477" alt="The results screen: your guesses, then each group's words with their readings and English meanings" loading="lazy" decoding="async">
+		</div>
+	</div>
+
+	<div class="feature">
+		<p><strong>Explore:</strong> Unlock the <em>full puzzle archive</em> and track your streak.</p>
+		<div class="phone">
+			<img src="{{ '/assets/img/landing/feat-archive.png' | relative_url }}" width="680" height="1477" alt="The archive: a month calendar with a dango skewer on every finished day" loading="lazy" decoding="async">
 		</div>
 	</div>
 </section>
 
-<section class="wrap section app" id="app" aria-labelledby="app-h">
-	<div>
-		<div class="section__head">
-			<p class="eyebrow">The app</p>
-			<h2 id="app-h">Make it a habit</h2>
-			<p>The same daily puzzles on iPhone and Android, with the things a browser tab can't do.</p>
-		</div>
-		<ul class="app__list">
-			<li><span><b>Streaks and dango.</b> Win to earn a dango; win with a golden try to spare and it turns gold. Seasonal dango for New Year, sakura season, Tanabata and more.</span></li>
-			<li><span><b>A daily nudge.</b> An optional reminder when the new boards are out.</span></li>
-			<li><span><b>900+ past puzzles.</b> The archive opens with a one-time unlock. No subscription.</span></li>
-			<li><span><b>Private.</b> No account, no ads and no tracking in the app.</span></li>
-		</ul>
-		<div class="stores">
-			<a class="appStoreLink" href="{{ app_store }}" target="_blank" rel="noopener"><img src="{{ '/assets/appstore.png' | relative_url }}" width="440" height="150" alt="Download on the App Store" loading="lazy"></a>
-			{% if site.playstore_link %}<a class="playStoreLink" href="{{ site.playstore_link }}" target="_blank" rel="noopener"><img src="{{ '/assets/playstore.png' | relative_url }}" width="510" height="150" alt="Get it on Google Play" loading="lazy"></a>{% endif %}
-		</div>
-		<p class="app__note">Free on both stores.</p>
-	</div>
-	<div class="phone">
-		<img src="{{ '/assets/img/app-screenshot.webp' | relative_url }}" width="600" height="1300" alt="The DangoChains app: a board with two groups solved and eight words left" loading="lazy" decoding="async">
-	</div>
-</section>
+</main>
 
-<section class="wrap section" aria-labelledby="features-h">
-	<div class="section__head">
-		<p class="eyebrow">In every puzzle</p>
-		<h2 id="features-h">Built for learning, not just guessing</h2>
-	</div>
-	<ul class="features">
-		{% for feature in site.features %}{% if feature.title %}
-		<li class="card feature">
-			<div class="feature__icon">{% include icon.html name=feature.fontawesome_icon_name %}</div>
-			<h3>{{ feature.title }}</h3>
-			<p>{{ feature.description }}</p>
-		</li>
-		{% endif %}{% endfor %}
-	</ul>
-</section>
+<footer class="foot" id="download">
+	<p class="stores">
+		<a class="appStoreLink" href="{{ app_store_footer }}" target="_blank" rel="noopener"><img src="{{ '/assets/appstore.png' | relative_url }}" width="440" height="150" alt="Download on the App Store" loading="lazy"></a>
+		{% if site.playstore_link %}<a class="playStoreLink" href="{{ site.playstore_link }}" target="_blank" rel="noopener"><img src="{{ '/assets/playstore.png' | relative_url }}" width="510" height="150" alt="Get it on Google Play" loading="lazy"></a>{% endif %}
+	</p>
+	<nav class="links" aria-label="Footer">
+		<a href="{{ '/play/' | relative_url }}">Play Online</a>
+		<a href="{{ '/bridge/' | relative_url }}">Kanji Bridge</a>
+		<a href="{{ '/study/' | relative_url }}">Study Guides</a>
+		<a href="{{ '/how-to-play/' | relative_url }}">How to Play</a>
+		<a href="{{ '/privacypolicy/' | relative_url }}">Privacy</a>
+		<a href="mailto:{{ site.email_address }}?subject=DangoChains">Contact</a>
+	</nav>
+</footer>
 
-<section class="wrap closing">
-	{% include dango-mark.html size=88 %}
-	<h2>Today's boards are waiting</h2>
-	<p>Three puzzles, a few minutes, and sixteen words you'll remember.</p>
-	<a class="btn btn-accent btn-lg" href="{{ '/play/' | relative_url }}">Play today's puzzle</a>
-</section>
-
-</div>
-
-<script>
-	// Today's number and date, and what this browser has already played. Read-only: the games own
-	// the storage ("dangochains.web.v1", "dangochains-bridge-v1"); nothing here is sent anywhere.
-	(function () {
-		function pad(n) { return (n < 10 ? '0' : '') + n; }
-		function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
-		function read(key) {
-			try { var v = JSON.parse(window.localStorage.getItem(key)); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; }
-		}
-		function $(id) { return document.getElementById(id); }
-		var now = new Date(), today = ymd(now);
-		// Puzzle #1 was 2026-01-01 (EPOCH in assets/js/dango-daily.js).
-		var number = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2026, 0, 1)) / 864e5) + 1;
-		if (number > 0) $('hero-date').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + ' · No. ' + number;
-
-		var boards = read('dangochains.web.v1').boards, done = 0, started = false, won = {};
-		if (!boards || typeof boards !== 'object') boards = {};
-		Array.prototype.forEach.call(document.querySelectorAll('#hero-tiers [data-tier]'), function (chip) {
-			var e = boards[today + '/' + chip.getAttribute('data-tier')];
-			if (e && e.s) started = true;
-			if (!e || !e.done) return;
-			done++;
-			chip.setAttribute('data-done', '');
-			chip.setAttribute('aria-label', chip.textContent + (e.won ? ', solved' : ', out of tries'));
-			chip.appendChild(document.createTextNode(' ' + (e.won ? (e.m <= 1 ? '✨' : '🍡') : '🍢')));
-		});
-		Object.keys(boards).forEach(function (k) { if (boards[k] && boards[k].won) won[k.slice(0, 10)] = true; });
-		var d = new Date(now.getFullYear(), now.getMonth(), now.getDate()), streak = 0;
-		if (!won[today]) d.setDate(d.getDate() - 1);
-		while (won[ymd(d)]) { streak++; d.setDate(d.getDate() - 1); }
-		if (streak > 0) $('hero-streak').textContent = '🔥 ' + streak + (streak === 1 ? ' day' : ' days');
-		if (done === 3) $('hero-play').textContent = "See today's results";
-		else if (started) $('hero-play').textContent = "Continue today's puzzle";
-		if (done) $('status-daily').textContent = done + ' of 3 done today';
-
-		var res = read('dangochains-bridge-v1').res, solved = 0;
-		if (res && typeof res === 'object') ['easy', 'medium', 'hard'].forEach(function (t) { var r = res[today + '|' + t]; if (r && r.won) solved++; });
-		if (solved) $('status-bridge').textContent = solved + ' of 3 solved today';
-	})();
-</script>
+</body>
+</html>

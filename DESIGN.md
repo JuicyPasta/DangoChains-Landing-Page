@@ -1,8 +1,11 @@
 # DangoChains web design system
 
-One visual system for dangochains.com: the home page, the three games (`/play/`, `/bridge/`, `/make/`),
-the study pages and the text pages. Everything lives in `assets/css/site.css` (plain CSS, no Sass, no
-framework); this note explains the choices so later changes stay consistent.
+One visual system for dangochains.com: the three games (`/play/`, `/bridge/`, `/make/`), the study pages
+and the text pages. Everything lives in `assets/css/site.css` (plain CSS, no Sass, no framework); this note
+explains the choices so later changes stay consistent.
+
+The home page is not part of it: since 2026-12-03 it is the app's landing page, with its own look and its
+own stylesheet. See [Home page](#home-page-the-app-landing-page) at the end.
 
 ## Idea
 
@@ -110,3 +113,29 @@ both themes. See its README.
 The redesign is presentation only. Game rules, the share text, URL parameters (`?d=`, `&t=`, `#b=`),
 localStorage keys and GA4 event names/parameters are the same as before; `feed/`, `bridge/data/` and
 `assets/data/readings.json` are generated and untouched.
+
+## Home page (the app landing page)
+
+`/` sells the app and nothing else. It follows the standard every app's landing page shares,
+`~/code/Projects/team/playbooks/landing-pages.md` (Jackson, 2026-12-03: "simple and just focus on the app",
+like beliapp.com), so it looks different from the rest of the site on purpose. `_layouts/default.html` is a
+whole document (no shared header or footer) and `assets/css/landing.css` is its only stylesheet; `head.html`
+loads that instead of `site.css` and the web fonts when `page.url == '/'`.
+
+- **Colour:** white `#FFFFFF`, ink `#111111`, muted text `#666666`, and one accent, matcha green `#2D6A4F`,
+  used only for the 1 px rule under the hero, link hovers and focus rings. Light only.
+- **Type:** the system sans-serif stack, so there is nothing to download and nothing shifts.
+- **Four zones:** a top bar (icon, wordmark, up to four quiet uppercase links; phones keep Play and
+  Download), a hero (headline, one line of sub-copy, both store badges; the game screen in a phone on the
+  right, or below on one column under 860 px), the green rule, then "Welcome to DangoChains" with three
+  `Verb: benefit` lines, each above its own phone, and a footer with the badges again and one row of links.
+- **Copy stays short:** about 60 words in `<main>`. No cards, no lists, no FAQ; those live on their own pages.
+- **Phone frame** `.phone`: an 11 px `#111` bezel, 44 px outer and 34 px inner corners, one soft shadow, and
+  an island drawn on the empty status band the captures keep. The screens are real captures from the App
+  Store set, 680x1477: `scripts/build_landing_shots.py` (README). Only the hero's loads eagerly.
+- **Store links** keep the classes `appStoreLink` / `playStoreLink` (the GA4 click events in `head.html` hang
+  on them) and the App Store ones carry `pt=126820905` and `ct=web-dangochains` (hero) or
+  `ct=web-dangochains-footer`. The badges are the stores' own artwork (`assets/appstore.png`, `playstore.png`).
+- **Anchors:** `#app` (the hero; the other pages' menu links to `/#app`) and `#download` (the footer badges).
+- The app is live on both stores, so the page never says "coming soon" (`gtm-gate` check 5).
+- Check a change at 1280x800 and 390x844, and at 320 px for the top bar.
