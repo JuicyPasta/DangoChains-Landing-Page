@@ -54,10 +54,16 @@ jobs:
           day=$(git show --name-only --format= HEAD | grep -o 'study/20[0-9-]*/' | sort | tail -1)
           python3 scripts/indexnow.py "https://dangochains.com/${day}" "https://dangochains.com/study/" || true
   feed-runway:
+    # Reads main's checkout (what Pages serves) rather than the live site, so a Pages
+    # hiccup can't send a false failure email. Read-only.
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python3 scripts/check_feed.py --live --min-days 365
+      - run: python3 scripts/check_feed.py --min-days 365

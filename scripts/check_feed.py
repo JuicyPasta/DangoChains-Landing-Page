@@ -16,8 +16,8 @@ Exit 1 with one line per problem.
 
   python3 scripts/check_feed.py --live          # the live site, https://dangochains.com
   python3 scripts/check_feed.py                 # this checkout
-The study-pages Action runs `--live --min-days 365`, so a failure email arrives a year
-before the feed's end (HORIZON in build_feed.py, 2036-12-31). To extend it, raise
+The study-pages Action runs `--min-days 365` on its checkout of main (what Pages serves;
+no network, so no false alarms), so a failure email arrives a year before the feed's end (HORIZON in build_feed.py, 2036-12-31). To extend it, raise
 HORIZON in both scripts and rebuild (README → feed/v1/).
 Tests: uv run --no-project --with pytest pytest -p no:cacheprovider -q scripts
 """
@@ -28,6 +28,7 @@ import datetime as dt
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 from zoneinfo import ZoneInfo
@@ -63,23 +64,41 @@ class LiveSite:
     def __init__(self, base=LIVE):
         self.base = base.rstrip('/')
 
+    # A Pages or network hiccup is retried with a growing wait (5, 10, 20, 40 s) before
+    # a file counts as missing, so one bad minute doesn't read as the feed running out.
+    ATTEMPTS, FIRST_WAIT = 5, 5
+    sleep = staticmethod(time.sleep)
+
+    def _retrying(self, call):
+        for attempt in range(self.ATTEMPTS):
+            try:
+                return call()
+            except urllib.error.HTTPError as e:
+                if e.code == 404 or attempt == self.ATTEMPTS - 1:
+                    raise
+            except OSError:
+                if attempt == self.ATTEMPTS - 1:
+                    raise
+            self.sleep(self.FIRST_WAIT * 2 ** attempt)
+
     def read_json(self, path):
         req = urllib.request.Request(f'{self.base}/{path}', headers=self.HEADERS)
-        with urllib.request.urlopen(req, timeout=30) as r:
-            return json.load(r)
+
+        def get():
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.load(r)
+        return self._retrying(get)
 
     def _exists(self, path):
         req = urllib.request.Request(f'{self.base}/{path}', method='HEAD', headers=self.HEADERS)
-        for attempt in range(3):
-            try:
-                with urllib.request.urlopen(req, timeout=30) as r:
-                    return r.status == 200
-            except urllib.error.HTTPError as e:
-                if e.code == 404:
-                    return False
-            except OSError:
-                pass
-        return False
+
+        def head():
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return r.status == 200
+        try:
+            return self._retrying(head)
+        except OSError:
+            return False
 
     def missing(self, paths):
         with concurrent.futures.ThreadPoolExecutor(16) as pool:

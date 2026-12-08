@@ -114,3 +114,62 @@ def test_main_exit_code(tmp_path, argv, code, capsys):
     make_site(tmp_path)
     argv = [str(tmp_path) if a == 'FIXTURE' else a for a in argv]
     assert check_feed.main(argv + ['--today', TODAY.isoformat()]) == code
+
+
+class _Hiccup:
+    """urlopen that fails `fails` times with `error`, then answers 200."""
+
+    def __init__(self, fails, error):
+        self.fails, self.error, self.calls = fails, error, 0
+
+    def __call__(self, req, timeout=None):
+        self.calls += 1
+        if self.calls <= self.fails:
+            raise self.error
+
+        class R:
+            status = 200
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self, *a):
+                return b'{"ok": 1}'
+        return R()
+
+
+def _live(monkeypatch, urlopen):
+    waits = []
+    site = check_feed.LiveSite('https://example.invalid')
+    site.sleep = waits.append
+    monkeypatch.setattr(check_feed.urllib.request, 'urlopen', urlopen)
+    return site, waits
+
+
+def test_live_waits_out_a_short_outage(monkeypatch):
+    err = check_feed.urllib.error.HTTPError('u', 503, 'down', {}, None)
+    site, waits = _live(monkeypatch, _Hiccup(3, err))
+    assert site.missing(['feed/v1/index.json']) == []
+    assert waits == [5, 10, 20]
+
+
+def test_live_reads_json_through_a_network_error(monkeypatch):
+    site, waits = _live(monkeypatch, _Hiccup(1, OSError('reset')))
+    assert site.read_json('feed/v1/index.json') == {'ok': 1}
+    assert waits == [5]
+
+
+def test_live_a_404_is_missing_at_once(monkeypatch):
+    err = check_feed.urllib.error.HTTPError('u', 404, 'gone', {}, None)
+    site, waits = _live(monkeypatch, _Hiccup(99, err))
+    assert site.missing(['feed/v1/easy/2099-01.json']) == ['feed/v1/easy/2099-01.json']
+    assert waits == []
+
+
+def test_live_a_lasting_outage_counts_as_missing(monkeypatch):
+    site, waits = _live(monkeypatch, _Hiccup(99, OSError('down')))
+    assert site.missing(['feed/v1/index.json']) == ['feed/v1/index.json']
+    assert waits == [5, 10, 20, 40]
