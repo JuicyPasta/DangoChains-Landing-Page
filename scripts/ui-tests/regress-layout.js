@@ -26,7 +26,7 @@ async function allWords() {
       doc.puzzles.forEach(function (p) {
         const words = [];
         p.categories.forEach(function (c) { c.words.forEach(function (w) { words.push({ w: w, b: readings[w] || '' }); }); });
-        if (words.length === 16) boards.push({ id: tier + ' ' + p.date, words: words });
+        if (words.length === 16 && !p.replayOf) boards.push({ id: tier + ' ' + p.date, words: words }); // a replay repeats its original (#28)
       });
     }
   }

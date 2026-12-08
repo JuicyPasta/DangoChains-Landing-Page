@@ -1,6 +1,10 @@
 # Adds yesterday's boards to /study/ once a day (scripts/build_study.py), so the study pages
 # don't depend on the projects sweep. 11:17 UTC = 06:17 EST / 07:17 EDT: every US time zone
 # has moved past the day being published, so nobody's current daily gets spoiled.
+# The feed-runway job is the tripwire for the daily itself (DangoChains #28): it fails, and
+# GitHub emails a failed run, once the live feed or bridge data reaches less than a year ahead.
+# It runs on its own, so it never holds up the study pages. The daily study commit also keeps
+# the repo active, which keeps this schedule alive (GitHub stops schedules after 60 idle days).
 name: Study pages
 on:
   schedule:
@@ -49,3 +53,11 @@ jobs:
           sleep 120
           day=$(git show --name-only --format= HEAD | grep -o 'study/20[0-9-]*/' | sort | tail -1)
           python3 scripts/indexnow.py "https://dangochains.com/${day}" "https://dangochains.com/study/" || true
+  feed-runway:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/check_feed.py --live --min-days 365

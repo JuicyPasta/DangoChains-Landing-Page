@@ -8,7 +8,10 @@ Reads the published feed (feed/v1/{tier}/{YYYY-MM}.json) and writes Jekyll pages
   study/topics/, study/jlpt/     topic pages and JLPT N5-N1 word lists (boards 8+ days old)
 
 Only days strictly before today (America/New_York) are published by default, so the
-current daily is never spoiled. Re-run after every feed rebuild and on each sweep:
+current daily is never spoiled. The feed runs years ahead (DangoChains #28): past the last
+written board a day replays an earlier one (`replayOf`). A replayed day still gets its page,
+canonical to the original's and left out of the sitemap; topic and JLPT pages skip replays,
+so each group is listed once, from its original day. Re-run after every feed rebuild and on each sweep:
   python3 scripts/build_study.py            # through yesterday ET
   python3 scripts/build_study.py --check    # exit 1 if pages are missing or stale
 """
@@ -117,13 +120,15 @@ def family_td(text):
     return f'<td lang="ja">{e(text)}{tail}</td>'
 
 
-def load_feed():
-    """{date: {tier: (puzzle, readings)}} for every board in the feed."""
+def load_feed(through):
+    """{date: {tier: (puzzle, readings)}} for every board in the feed's months up to `through`'s."""
     days = {}
     with open(os.path.join(FEED, 'index.json'), encoding='utf-8') as f:
         index = json.load(f)
     for tier in TIERS:
         for month in index['tiers'][tier]:
+            if month > through[:7]:
+                continue
             with open(os.path.join(FEED, tier, month + '.json'), encoding='utf-8') as f:
                 data = json.load(f)
             readings = data.get('readings') or {}
@@ -235,10 +240,17 @@ CTA = ('<div class="st-cta"><p><b>Play tomorrow\'s boards when they open.</b> Th
        'The app\'s one-time archive unlock plays every past board.</p></div>')
 
 
-def front_matter(title, description, extra=''):
+def front_matter(title, description, extra='', sitemap=True):
     t = title.replace('"', '\\"')
     d = description.replace('"', '\\"')
-    return f'---\nlayout: page\ntitle: "{t}"\ndescription: "{d}"\nsitemap: true\n{extra}---\n'
+    return (f'---\nlayout: page\ntitle: "{t}"\ndescription: "{d}"\nsitemap: {"true" if sitemap else "false"}\n'
+            f'{extra}---\n')
+
+
+def replay_of(tiers):
+    """The original date when every board of the day replays the same earlier day, else None."""
+    sources = {p.get('replayOf') for p, _ in tiers.values()}
+    return sources.pop() if len(sources) == 1 and None not in sources else None
 
 
 def day_page(date, tiers, prev_date, next_date):
@@ -255,7 +267,11 @@ def day_page(date, tiers, prev_date, next_date):
     desc = (f'All three DangoChains boards for {long_date(d)} (Easy, Normal, Hard): 48 Japanese words with '
             f'readings and English meanings, sorted into their groups behind a spoiler gate. Words include '
             + '、'.join(dict.fromkeys(sample)) + '.')
-    body = [front_matter(title, desc), '{% raw %}', STYLE,
+    original = replay_of(tiers)
+    # A replay repeats its original's words: search engines get the original's page instead.
+    matter = (front_matter(title, desc, f'canonical_url: /study/{original}/\n', sitemap=False) if original
+              else front_matter(title, desc))
+    body = [matter, '{% raw %}', STYLE,
             f'<h1>DangoChains{e(num)}: {e(long_date(d))}</h1>',
             '<p>Three Japanese word-grouping puzzles for learners: 16 words each, four hidden groups of four. '
             'Each board below lists its words with readings. Play it first, then open the groups to see the '
@@ -500,6 +516,8 @@ def collect_topics(days, through):
             if tier not in days[date]:
                 continue
             puzzle, readings = days[date][tier]
+            if puzzle.get('replayOf'):
+                continue
             for c in puzzle['categories']:
                 slug = topic_of(c['name'])
                 if slug:
@@ -1762,6 +1780,8 @@ def collect_jlpt(days, through, table):
             if tier not in days[date]:
                 continue
             puzzle, readings = days[date][tier]
+            if puzzle.get('replayOf'):
+                continue
             for c in puzzle['categories']:
                 glosses = c.get('glosses') or [''] * len(c['words'])
                 for w, g in zip(c['words'], glosses):
@@ -1826,7 +1846,7 @@ def jlpt_index(found):
 
 
 def render(through):
-    days = load_feed()
+    days = load_feed(through)
     dates = sorted(d for d in days if d <= through)
     files = {os.path.join(OUT, 'index.html'): hub_page(dates)}
     for i, date in enumerate(dates):

@@ -19,6 +19,7 @@ Then build and serve the site, and point the scripts at it:
     node scripts/ui-tests/regress-layout.js http://127.0.0.1:4012 /tmp/layout.json   # no sideways scroll; every feed word fits its tile
     node scripts/ui-tests/regress-feel.js   http://127.0.0.1:4012 /tmp/feel.json     # animations fire; reduced motion is instant
     node scripts/ui-tests/axe.js            http://127.0.0.1:4012 /tmp/axe.json      # accessibility (axe-core, WCAG A/AA)
+    node scripts/ui-tests/replay-days.js    http://127.0.0.1:4012 [shotDir]          # replayed days (2027-04-01, 2028-02-29, 2028-04-01) play on every tier
 
 - **Before/after:** run `regress-play.js` and `regress-bridge.js` against a build of `main` and against your
   branch, then `node scripts/ui-tests/compare.js before.json after.json --ui`. The `strict` part of every
