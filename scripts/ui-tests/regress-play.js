@@ -314,7 +314,9 @@ async function formValues(page) {
     });
 
     // ---------- a day past the end of the feed, and a feed that fails to load ----------
+    // Since DangoChains #28 the feed runs to 2036, so the test withholds the month to stand for a day past its end.
     await test('daily/missing-day', { vp: 'desktop', now: '2027-02-10T10:00:00-05:00' }, async function (t) {
+      await t.ctx.route(/\/feed\/v1\/easy\/2027-02\.json/, function (route) { return route.fulfill({ status: 404, body: 'Not found' }); });
       await t.page.goto(base + '/play/?t=easy');
       await t.page.waitForSelector('#dc-notice:not([hidden])');
       const pg = await L.pageState(t.page);
